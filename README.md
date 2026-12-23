@@ -18,7 +18,7 @@
 # 1. 在仓库根目录安装依赖（覆盖两个项目 + pytest）
 python -m venv .venv
 source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt    # 或开发/测试: pip install -r requirements-dev.txt
+pip install -r requirements-dev.txt   # 含运行依赖 + pytest；只需跑演示时可用 requirements.txt
 
 # 2. 运行全部单元测试与两个项目的评测（在根目录执行）
 python -m pytest -q incident-agent/tests memory-rag-agent/tests   # 14 passed
