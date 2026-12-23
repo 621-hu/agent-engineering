@@ -1,0 +1,2 @@
+-r incident-agent/requirements.txt
+pytest>=8.0.0
