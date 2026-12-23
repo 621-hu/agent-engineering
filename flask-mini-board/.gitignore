@@ -1,9 +1,0 @@
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-
-# SQLite 数据库（运行时自动生成）
-instance/
-*.db
