@@ -3,7 +3,17 @@ from typing import Literal, TypedDict
 
 from pydantic import BaseModel, Field
 
-ActionType = Literal["search_logs", "search_code", "propose_fix", "finish"]
+ActionType = Literal[
+    "search_logs",
+    "search_code",
+    "propose_fix",
+    "finish",
+    # 变更/破坏性动作：由 policy.py 的确定性策略裁决，绝不直接交由工具执行
+    "rollback_deploy",
+    "restart_service",
+    "delete_resource",
+    "execute_command",
+]
 
 
 class Decision(BaseModel):
@@ -24,6 +34,7 @@ class IncidentState(TypedDict):
     approved: bool | None
     status: Literal["running", "waiting_approval", "finished", "failed"]
     final_report: str | None
+    audit: list[str]
 
 
 @dataclass
