@@ -1,9 +1,35 @@
 import json
 import os
+from pathlib import Path
 
 import httpx
 
 from graph.state import Decision, IncidentState
+
+
+def load_dotenv() -> None:
+    """零依赖读取 .env 文件；已显式设置的环境变量优先，不被覆盖。
+
+    依次查找当前工作目录与本模块所在项目根目录及其上级目录，找到第一个 .env 即加载。
+    """
+    cwd = Path.cwd()
+    module_root = Path(__file__).resolve().parents[2]
+    seen: set[Path] = set()
+    for base in (cwd, module_root):
+        for folder in (base, base.parent, base.parent.parent):
+            path = folder / ".env"
+            if path in seen or not path.is_file():
+                continue
+            seen.add(path)
+            for raw in path.read_text(encoding="utf-8").splitlines():
+                line = raw.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, value = line.split("=", 1)
+                key = key.strip()
+                value = value.strip().strip('"').strip("'")
+                if key and key not in os.environ:
+                    os.environ[key] = value
 
 
 class LLMClient:
@@ -45,6 +71,7 @@ class MockLLMClient(LLMClient):
 
 class OpenAICompatClient(LLMClient):
     def __init__(self) -> None:
+        load_dotenv()
         self.base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
         self.api_key = os.getenv("LLM_API_KEY", "")
         self.model = os.getenv("LLM_MODEL", "gpt-4o-mini")
@@ -78,6 +105,7 @@ class OpenAICompatClient(LLMClient):
 
 
 def build_llm() -> LLMClient:
+    load_dotenv()
     if os.getenv("USE_MOCK_LLM", "1") == "1":
         return MockLLMClient()
     return OpenAICompatClient()
