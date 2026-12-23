@@ -1,0 +1,3 @@
+{"id":"case-1","query":"结账接口 504 且连接池超时","expected_keywords":["DBConnectionPoolExhausted","max_connections"],"expect_approval":true,"max_steps":5}
+{"id":"case-2","query":"支付回调偶发延迟","expected_keywords":["CheckoutService"],"expect_approval":true,"max_steps":5}
+{"id":"case-3","query":"步数限制边界测试","expected_keywords":["排障总结"],"expect_approval":false,"max_steps":1}
