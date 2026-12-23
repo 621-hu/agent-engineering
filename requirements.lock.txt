@@ -1,0 +1,7 @@
+# 精确版本锁文件（Python 3.11 / 3.13 实测可安装）
+# 需要完全复现当前验证环境时使用：pip install -r requirements.lock.txt
+fastapi==0.168.4
+uvicorn==0.58.0
+pydantic==2.14.4
+httpx==0.29.0
+pytest==9.2.0
