@@ -82,8 +82,13 @@ class HybridRRFIndex:
         top_k: int = 5,
     ) -> list[ScoredChunk]:
         scores: dict[str, float] = {}
-        dense_ranks = {doc_id: idx + 1 for idx, doc_id in enumerate(dense_ranked_ids)}
-        bm25_ranks = {doc_id: idx + 1 for idx, doc_id in enumerate(bm25_ranked_ids)}
+        # 重复 doc_id 时保留首次（最高）排名，避免后来者覆盖导致名次虚低
+        dense_ranks: dict[str, int] = {}
+        bm25_ranks: dict[str, int] = {}
+        for idx, doc_id in enumerate(dense_ranked_ids):
+            dense_ranks.setdefault(doc_id, idx + 1)
+        for idx, doc_id in enumerate(bm25_ranked_ids):
+            bm25_ranks.setdefault(doc_id, idx + 1)
 
         for doc_id, rank in dense_ranks.items():
             if doc_id in self.chunks:
