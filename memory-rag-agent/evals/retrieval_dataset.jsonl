@@ -1,0 +1,4 @@
+{"id":"q1","query":"数据库连接池上限与超时阈值是多少","relevant_doc_ids":["doc_pool"]}
+{"id":"q2","query":"JWT token 过期时间刷新策略","relevant_doc_ids":["doc_auth"]}
+{"id":"q3","query":"灰度发布 504 报错与 P99 监控","relevant_doc_ids":["doc_deploy","doc_pool"]}
+{"id":"q4","query":"Redis 缓存雪崩击穿防护","relevant_doc_ids":["doc_cache"]}
