@@ -30,11 +30,16 @@ def _norm_tokens(text: str) -> set[str]:
     return set(re.findall(r"[a-z0-9_\u4e00-\u9fff]+", text.lower()))
 
 
-def _jaccard(a: str, b: str) -> float:
+def _similarity(a: str, b: str) -> float:
+    """Jaccard + 包含度兜底：中文值常出现「上限 32」→「上限 32 条连接」这类同义扩展，
+    纯 Jaccard 会因长度差异低估相似度，而包含度能将其识别为同义而非冲突。"""
     ta, tb = _norm_tokens(a), _norm_tokens(b)
     if not ta or not tb:
         return 0.0
-    return len(ta & tb) / len(ta | tb)
+    overlap = len(ta & tb)
+    jaccard = overlap / len(ta | tb)
+    containment = overlap / min(len(ta), len(tb))
+    return max(jaccard, containment if containment >= 0.8 else 0.0)
 
 
 class SemanticMemoryStore:
@@ -74,7 +79,7 @@ class SemanticMemoryStore:
                 continue
 
             # 同槽位：值高度相似则合并并刷新置信度；否则视为冲突更新（高置信度优先）
-            if _jaccard(existing.value, fact.value) >= self.dedup_threshold:
+            if _similarity(existing.value, fact.value) >= self.dedup_threshold:
                 existing.confidence = max(existing.confidence, fact.confidence)
                 existing.updated_at = ts
                 if len(fact.value) > len(existing.value):
@@ -92,7 +97,7 @@ class SemanticMemoryStore:
 
     def _find_near_duplicate(self, value: str) -> MemoryFact | None:
         for fact in self._by_slot.values():
-            if _jaccard(fact.value, value) >= self.dedup_threshold:
+            if _similarity(fact.value, value) >= self.dedup_threshold:
                 return fact
         return None
 
