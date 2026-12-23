@@ -1,8 +1,0 @@
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-
-# 运行时重新生成的报告（示例数据与图表已随仓库附带）
-report.txt
