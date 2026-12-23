@@ -37,13 +37,16 @@ incident-agent/
 │   ├── dataset.jsonl      # 故障样本与期望证据/审批标记
 │   └── run_eval.py        # 离线评测、策略护栏用例与朴素基线对比
 ├── tests/                 # pytest 回归测试
-└── requirements.txt
+├── .env.example           # 环境变量与模型密钥模板
+└── requirements.txt       # 依赖版本范围（上界已锁定）
 ```
 
 ## 快速开始
 
 ```bash
-pip install -r requirements.txt
+# 在仓库根目录安装（推荐）或在本目录安装
+pip install -r ../requirements-dev.txt   # 含 pytest
+# 或：pip install -r requirements.txt
 
 # 启动 API 服务（默认 USE_MOCK_LLM=1，无需 API Key）
 uvicorn api.main:app --reload
@@ -52,14 +55,46 @@ uvicorn api.main:app --reload
 INCIDENT_DB=runs.sqlite uvicorn api.main:app --reload
 ```
 
-切换真实模型（OpenAI 兼容接口）：
+## 环境变量与模型密钥配置
+
+**默认零配置即可运行**：`USE_MOCK_LLM=1` 时使用内置 `MockLLMClient`，不需要任何 API Key，状态机、审批挂起与评测全部可离线复现。
+
+| 变量 | 默认值 | 必填 | 说明 |
+| :--- | :--- | :---: | :--- |
+| `USE_MOCK_LLM` | `1` | 否 | `1` 走 Mock 决策器；`0` 调用真实模型 |
+| `LLM_BASE_URL` | `https://api.openai.com/v1` | 否 | 任意 OpenAI Chat Completions 兼容接口地址 |
+| `LLM_API_KEY` | 空 | 真实模型时必填 | 密钥为空时自动降级为 Mock，不会抛异常 |
+| `LLM_MODEL` | `gpt-4o-mini` | 否 | 模型名称，需与服务商匹配 |
+| `INCIDENT_DB` | 未设置 | 否 | SQLite 检查点路径，如 `runs.sqlite`；设置后支持跨进程恢复 `waiting_approval` |
+
+### 用 `.env` 配置密钥（推荐）
 
 ```bash
+# 1. 复制模板并填入自己的密钥
+cp .env.example .env       # Linux / macOS / Git Bash
+copy .env.example .env     # Windows CMD / PowerShell
+
+# 2. 编辑 .env：把 USE_MOCK_LLM 改为 0，并填写 LLM_API_KEY
+# 3. 启动服务，代码会自动加载 .env（也支持直接 export 环境变量）
+uvicorn api.main:app --reload
+```
+
+`.env` 已加入 `.gitignore`，不会被提交；系统环境变量优先级高于 `.env`。密钥请从对应服务商控制台创建（如 [OpenAI API Keys](https://platform.openai.com/api-keys)），**不要写进源码、README 或提交记录**；建议设置消费额度上限，泄漏后立即吊销轮换。
+
+任意 OpenAI 兼容服务只需改 `LLM_BASE_URL` 与 `LLM_MODEL`（`.env.example` 内附 DeepSeek / 通义 / 本地 Ollama 示例）：
+
+```bash
+# 以命令行方式临时切换（等价做法）
 export USE_MOCK_LLM=0
 export LLM_BASE_URL="https://api.openai.com/v1"
-export LLM_API_KEY="your_api_key"
+export LLM_API_KEY="sk-..."
 export LLM_MODEL="gpt-4o-mini"
 ```
+
+### 如何确认已切换到真实模型
+
+启动后创建故障单并订阅 SSE，若返回的 `decision` 事件内容不再是 Mock 的固定文案（「先检索最近报错日志定位异常堆栈」等），而是模型生成的中文决策，说明配置生效；若仍出现固定文案，检查 `USE_MOCK_LLM` 是否为 `0`、`LLM_API_KEY` 是否非空。
+
 
 API 端点：
 
