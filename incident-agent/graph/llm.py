@@ -54,7 +54,9 @@ class OpenAICompatClient(LLMClient):
             return MockLLMClient().decide(state)
         prompt = (
             "你是 SRE 排障 Agent，只能输出 JSON，字段为 "
-            '{"action":"search_logs|search_code|propose_fix|finish","reason":"...","target":"...","high_risk":false}\n'
+            '{"action":"search_logs|search_code|propose_fix|finish|rollback_deploy|restart_service|delete_resource|execute_command",'
+            '"reason":"...","target":"...","high_risk":false}\n'
+            "只读调查动作会被自动放行；变更动作需人工审批；破坏性动作会被策略直接拒绝。\n"
             f"故障描述: {state['query']}\n"
             f"当前步数: {state['step']}/{state['max_steps']}\n"
             f"已有证据: {state['evidence'][-4:]}"
