@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from api.main import app
 from graph.checkpointer import SQLiteCheckpointer
+from graph.llm import load_dotenv
 from graph.policy import evaluate_policy
 from graph.runner import IncidentRunner, InvalidStateTransition
 from graph.state import Decision
@@ -102,3 +103,20 @@ def test_sqlite_checkpointer_recovery(tmp_path):
     assert r2.get_session(s["incident_id"])["status"] == "finished"
     assert any(e["event"] == "approval" for e in r2.get_events(s["incident_id"]))
     c2.close()
+
+
+def test_load_dotenv_reads_file_and_preserves_process_env(tmp_path, monkeypatch):
+    """验证 .env 模板可被自动加载，且进程环境变量优先。"""
+    (tmp_path / ".env").write_text(
+        "# comment\nUSE_MOCK_LLM=0\nLLM_API_KEY=sk-from-file\nLLM_MODEL=demo-model\n",
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    for key in ("USE_MOCK_LLM", "LLM_API_KEY", "LLM_MODEL"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("LLM_MODEL", "from-process")
+
+    load_dotenv()
+    assert __import__("os").environ["USE_MOCK_LLM"] == "0"
+    assert __import__("os").environ["LLM_API_KEY"] == "sk-from-file"
+    assert __import__("os").environ["LLM_MODEL"] == "from-process"
