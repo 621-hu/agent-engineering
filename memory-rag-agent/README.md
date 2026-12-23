@@ -32,8 +32,10 @@ memory-rag-agent/
 
 ## 快速开始
 
+> **环境变量与密钥**：本项目**不需要任何环境变量或 LLM/Embedding API Key**，全部核心模块仅依赖 Python 标准库，离线即可完整复现。如需接入真实 Embedding 模型，可自行增加配置变量并在 `evals/eval_retrieval.py` 的 `_embed` / `SimpleDenseIndex` 中替换编码逻辑。
+
 ```bash
-# 运行端到端演示（零第三方依赖）
+# 运行端到端演示（零第三方依赖；若从仓库根目录运行，先 pip install -r requirements-dev.txt 以使用 pytest）
 python demo.py
 
 # 运行检索对比评测
