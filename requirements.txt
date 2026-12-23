@@ -1,0 +1,3 @@
+# 统一安装入口：在仓库根目录执行 pip install -r requirements.txt
+# memory-rag-agent 仅依赖 Python 标准库，无需额外安装
+-r incident-agent/requirements.txt
